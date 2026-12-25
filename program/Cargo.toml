@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "manus-market"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pinocchio = "=0.9.3"
+pinocchio-pubkey = "0.3"
+pinocchio-token = "=0.4.0"
+pinocchio-system = "=0.3.0"
+
+[profile.release]
+overflow-checks = true
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"

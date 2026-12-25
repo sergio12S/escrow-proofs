@@ -22,7 +22,7 @@ For every list of calls, of any length, by anybody, in any order and at any time
 | **No cheating alone** | Once the work is handed in, only the worker or the arbiter can cause a refund. While the worker has handed in nothing, nobody can be paid. | [`NoCheating.lean`](EscrowProofs/NoCheating.lean) |
 | **Never stuck** | From 30 days after the last call on, the buyer can end any job with a single call, without the worker, the arbiter or the operator. | [`NeverStuck.lean`](EscrowProofs/NeverStuck.lean) |
 
-The rules are in [`Model.lean`](EscrowProofs/Model.lean), about 100 lines. Read that file first: a proof is only worth as much as the statement it proves.
+The rules are in [`Model.lean`](EscrowProofs/Model.lean), about 100 lines, written down from [`program/src/lib.rs`](program/src/lib.rs), about 250 lines of Rust. Read the two side by side first: a proof is only worth as much as the statement it proves.
 
 ## Does the model match the real program?
 
@@ -30,13 +30,19 @@ A proof about a model says nothing about a program that behaves differently, so 
 
 To see that the comparison can fail, change `3 * day` to `4 * day` in `Model.lean` and run `lake exe compare`.
 
-The tested file is the one that runs on mainnet. On 25 December 2026 both had this SHA-256:
+The tested file is the one that runs on mainnet, and it can be built from the source here. On 25 December 2026 all three had the same SHA-256, `91e7fedec0b537cb23081e86ad35ad2cca8643e8d2b76b432442d4c579495470`:
 
 ```bash
-solana program dump -u mainnet-beta 2tTRbWRfbhropfzuLyjcjnqDeKeyw1jEXMTKYCS3UZ8V program.so
-shasum -a 256 program.so
-# 91e7fedec0b537cb23081e86ad35ad2cca8643e8d2b76b432442d4c579495470
+# what runs on mainnet
+solana program dump -u mainnet-beta 2tTRbWRfbhropfzuLyjcjnqDeKeyw1jEXMTKYCS3UZ8V chain.so
+shasum -a 256 chain.so
+
+# what the source gives, with cargo-build-sbf 4.6.0 and platform-tools v1.58
+cd program && cargo-build-sbf --arch v3 -- --locked
+shasum -a 256 target/deploy/manus_market.so
 ```
+
+The build was repeated on one Mac only. If you get another hash, please tell me your system.
 
 ## What is not proved
 
@@ -45,7 +51,8 @@ shasum -a 256 program.so
 - The model leaves out the token program, the checks of account addresses, Solana itself, and money that somebody sends to the vault after the job has ended.
 - Whoever holds the upgrade key of the program can replace it. The proofs are about the version above.
 - An unfair arbiter is allowed by the rules. The buyer and the worker have to agree on one they both trust.
-- The source of the program is not public yet. The recorded calls come from the operator, so you have to believe that they are real, or test the program from the chain yourself.
+- Status 3 and 4 in the source are missing in the model. They exist only for jobs that were opened with an older version, which had no time limits. A job opened with this version never gets there.
+- The recorded calls come from me, the operator. The test that made them is not in this repository. To be independent of me, send your own calls to the program and replay them.
 
 ## Who did what
 
