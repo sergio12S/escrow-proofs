@@ -1,0 +1,10 @@
+name = "escrow-proofs"
+version = "0.1.0"
+defaultTargets = ["EscrowProofs"]
+
+[[lean_lib]]
+name = "EscrowProofs"
+
+[[lean_exe]]
+name = "compare"
+root = "Compare"
